@@ -6,6 +6,7 @@ module RuboCop
       # Flags a block of consecutive comment lines longer than +Max+ words.
       # Rationale: long comments tend to narrate the code; prefer self-documenting names.
       # Directive comments (magic comments, rubocop:, :nodoc:, shebang, annotaterb) are ignored.
+      # The offense spans the whole block so callers can match it against changed lines.
       class CommentWordLimit < Base
         MSG = "Comment is %<count>d words (max %<max>d). Shorten it, or rename code so it needs no comment."
 
@@ -16,7 +17,8 @@ module RuboCop
             count = comments.sum { |c| prose_words(c) }
             next if count <= max
 
-            add_offense(comments.first.source_range, message: format(MSG, count: count, max: max))
+            range = comments.first.source_range.join(comments.last.source_range)
+            add_offense(range, message: format(MSG, count: count, max: max))
           end
         end
 

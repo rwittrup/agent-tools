@@ -1,0 +1,4 @@
+# Jira project keys whose tickets must not be referenced in code comments (e.g. RSP-123).
+# One key per line; '#' starts a comment. Read by the Ruby cop and the ESLint rule.
+RSP
+INT

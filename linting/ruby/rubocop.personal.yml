@@ -1,11 +1,19 @@
-# Personal, untracked-in-prepared911 RuboCop config. Layers personal cops over the repo's .rubocop.yml.
+# Personal RuboCop config. Layers personal cops over the repo's .rubocop.yml.
 # Run (from apps/ruby/api):
-#   RBENV_VERSION=3.4.12 rubocop -c <this file> --only Personal/CommentWordLimit <files>
+#   RBENV_VERSION=3.4.12 rubocop -c <this file> --only Personal/CommentWordLimit,Personal/NoJiraKeyInComment,Personal/NoTodoComment <files>
 inherit_from: /Users/rwittrup/workspace/prepared911/apps/ruby/api/.rubocop.yml
 
 require:
   - ./cop/comment_word_limit
+  - ./cop/no_jira_key_in_comment
+  - ./cop/no_todo_comment
 
 Personal/CommentWordLimit:
   Enabled: true
   Max: 20
+
+Personal/NoJiraKeyInComment:
+  Enabled: true
+
+Personal/NoTodoComment:
+  Enabled: true
