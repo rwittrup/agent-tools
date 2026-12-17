@@ -1,0 +1,11 @@
+# Personal, untracked-in-prepared911 RuboCop config. Layers personal cops over the repo's .rubocop.yml.
+# Run (from apps/ruby/api):
+#   RBENV_VERSION=3.4.12 rubocop -c <this file> --only Personal/CommentWordLimit <files>
+inherit_from: /Users/rwittrup/workspace/prepared911/apps/ruby/api/.rubocop.yml
+
+require:
+  - ./cop/comment_word_limit
+
+Personal/CommentWordLimit:
+  Enabled: true
+  Max: 20

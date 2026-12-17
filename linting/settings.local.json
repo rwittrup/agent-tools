@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "/Users/rwittrup/workspace/agent-tools/linting/hooks/comment-word-limit.sh", "timeout": 60 }
+        ]
+      }
+    ]
+  }
+}
