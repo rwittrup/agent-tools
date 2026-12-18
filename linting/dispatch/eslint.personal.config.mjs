@@ -15,6 +15,7 @@ export default [
     plugins: { personal },
     rules: {
       "personal/comment-word-limit": ["error", { max: 20 }],
+      "personal/no-absence-assertions-in-tests": "error",
       "personal/no-deprecated-ui-core": "error",
       "personal/no-implementation-assertions-in-tests": "error",
       "personal/no-inline-style": "error",

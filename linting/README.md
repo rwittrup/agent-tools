@@ -14,6 +14,7 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [No Pill for static status](#no-pill-for-static-status) | not applicable | `personal/no-pill-for-static-status` |
 | [Prefer ui-core elements](#prefer-ui-core-elements) | not applicable | `personal/prefer-ui-core-elements` |
 | [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
+| [No absence assertions in tests](#no-absence-assertions-in-tests) | not applicable | `personal/no-absence-assertions-in-tests` |
 | [No hand-rolled interaction](#no-hand-rolled-interaction-scss) | not applicable | stylelint `personal/no-hand-rolled-interaction` |
 | [No hand-rolled text wrapping](#no-hand-rolled-text-wrapping-scss) | not applicable | stylelint `personal/no-hand-rolled-text-wrapping` |
 | [No raw design values](#no-raw-design-values-scss) | not applicable | stylelint `personal/no-raw-design-values` |
@@ -95,6 +96,12 @@ Flagged today, each with its own message explaining why:
 Reading a fixture by a path that does not start from the test's own directory is not flagged.
 
 To forbid another kind of assertion, add a branch to `CHECKS` in `dispatch/rules/no-implementation-assertions-in-tests.mjs` with a message that says why it fails (behavior over style), so the agent learns the intent, not only the ban.
+
+## No absence assertions in tests
+
+A Dispatch test must not exist only to prove something is absent. It passes whether the absence is correct or the selector is wrong or the render broke, and it says what the code no longer does, not what it should do. Agents write these when told to refactor or to stop using something ("don't use the old component"). Nobody would write that test first, and it states no requirement.
+
+Flagged: `.not.toBeInTheDocument()` inside a test that has no change step. Not flagged: an absence check that is one step of a change, where the same test also uses `user`/`userEvent`/`fireEvent`, `rerender`, `unmount`, `act`, `waitFor*` or `findBy*` (for example, list starts empty, add an item, list has one). `toBeNull()` and `toHaveLength(0)` are not flagged, since an empty starting state is a legitimate check. Test files only.
 
 # SCSS
 
