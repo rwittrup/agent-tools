@@ -15,10 +15,13 @@ export default [
     plugins: { personal },
     rules: {
       "personal/comment-word-limit": ["error", { max: 20 }],
-      "personal/no-deprecated-text-type": "error",
+      "personal/no-deprecated-ui-core": "error",
       "personal/no-implementation-assertions-in-tests": "error",
+      "personal/no-inline-style": "error",
       "personal/no-jira-key-in-comment": "error",
+      "personal/no-pill-for-static-status": "error",
       "personal/no-todo-comment": "error",
+      "personal/prefer-ui-core-elements": "error",
     },
   },
 ];

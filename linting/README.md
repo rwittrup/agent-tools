@@ -9,7 +9,10 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [Comment word limit](#comment-word-limit) | `Personal/CommentWordLimit` | `personal/comment-word-limit` |
 | [No Jira keys in comments](#no-jira-keys-in-comments) | `Personal/NoJiraKeyInComment` | `personal/no-jira-key-in-comment` |
 | [No TODO comments](#no-todo-comments) | `Personal/NoTodoComment` | `personal/no-todo-comment` |
-| [No deprecated `TextType`](#no-deprecated-texttype) | not applicable | `personal/no-deprecated-text-type` |
+| [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) | not applicable | `personal/no-deprecated-ui-core` |
+| [No inline style](#no-inline-style) | not applicable | `personal/no-inline-style` |
+| [No Pill for static status](#no-pill-for-static-status) | not applicable | `personal/no-pill-for-static-status` |
+| [Prefer ui-core elements](#prefer-ui-core-elements) | not applicable | `personal/prefer-ui-core-elements` |
 | [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
 | [Comments describe why, not what](#comments-describe-why-not-what-guidance-only) | guidance only | guidance only |
 
@@ -48,13 +51,29 @@ Notes:
 
 # Code
 
-## No deprecated TextType
+## No deprecated ui-core APIs
 
-Dispatch code must not use the deprecated `TextType` members (`H1`–`H4`, `Large`, `Regular`, `Small`, `Tagline`, `Mono`). Use the replacement named in the message. This is the lint rule to use instead of a unit test that greps source files for deprecated names.
+Dispatch code must not use deprecated ui-core APIs. Use the replacement named in the message. This is the lint rule to use instead of a unit test that greps source files for deprecated names.
 
-Message: `TextType.H1 is deprecated. Use TextType.Display.`
+| Flagged | Use |
+|---|---|
+| `TextType.H1`–`H4`, `Large`, `Regular`, `Small`, `Tagline`, `Mono` | The replacement named in the message, e.g. `TextType.H1` → `TextType.Display` |
+| `<Button small>` | `size={ButtonSize.Small}` |
+| `<IconButton small>` | `size={IconButtonSize.Small}` |
 
-The member list and replacements are in `dispatch/rules/no-deprecated-text-type.mjs`, copied from the `@deprecated` tags in `packages/ui-core/src/components/text/models.ts`. Add to it when `TextType` deprecates another member. Only `TextType.X` and `TextType["X"]` are caught, not destructured or aliased uses.
+The `TextType` list is in `dispatch/rules/no-deprecated-ui-core.mjs`, copied from the `@deprecated` tags in `packages/ui-core/src/components/text/models.ts`. Add to it, or to `SMALL_PROP_REPLACEMENTS`, when ui-core deprecates something else. `TextType.X` and `TextType["X"]` are caught, not destructured or aliased uses. Components are matched by their `@prepared/ui-core` import, so a local `Button` is ignored and `import { Button as B }` is caught.
+
+## No inline style
+
+A JSX `style` prop is flagged, because inline styles bypass ui-core tokens and theming. Use ui-core props (`FlexBox`, `Box`, `TextColor`, `Gap`) or a stylesheet class. Not flagged: a `style` object made only of CSS custom properties, `style={{ "--row-height": h }}`, which is the supported way to pass a dynamic value to a stylesheet. Test files are skipped.
+
+## No Pill for static status
+
+A ui-core `Pill` with no `onClick`, `href`, `dismissible` or `onDismiss` (and no spread props) is flagged. Pill is for interactive or dismissible labels. Use `Badge` for a non-interactive status indicator. Test files are skipped.
+
+## Prefer ui-core elements
+
+A raw `<button>` or `<h1>`–`<h6>` in JSX is flagged. Use `Button` or `Interactable` for clickable things, and `CoreText` with `headingLevel` for headings, so focus, hover and typography come from ui-core. Test files are skipped.
 
 ## No implementation assertions in tests
 
@@ -67,7 +86,7 @@ Flagged today, each with its own message explaining why:
 | `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style")` | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
 | `.classList`, `.className` | Same. |
 | `querySelector`, `querySelectorAll`, `closest`, `matches` with a class selector (`".pr-card"`, `"div.x"`) | `getByRole`, `getByLabelText`, `getByText`. Attribute selectors such as `a[href$='.pdf']` are not flagged. |
-| `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated TextType](#no-deprecated-texttype) to stop an API creeping back. |
+| `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) to stop an API creeping back. |
 
 Reading a fixture by a path that does not start from the test's own directory is not flagged.
 

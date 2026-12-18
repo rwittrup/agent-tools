@@ -1,6 +1,6 @@
 #!/bin/bash
 # Personal PostToolUse hook (Edit|Write): lint edited Dispatch TS/TSX files for personal rules
-# (comment word limit, no Jira keys, no TODOs, no deprecated TextType), reporting only lines changed vs HEAD.
+# (comments, deprecated ui-core, inline style, Pill, raw elements, test assertions), reporting only lines changed vs HEAD.
 # Exit 2 + stderr => feedback goes back to the agent. Disable with PERSONAL_LINT=0.
 [ "${PERSONAL_LINT:-1}" = "0" ] && exit 0
 
