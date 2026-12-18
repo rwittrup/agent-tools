@@ -15,6 +15,7 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [Prefer ui-core elements](#prefer-ui-core-elements) | not applicable | `personal/prefer-ui-core-elements` |
 | [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
 | [No absence assertions in tests](#no-absence-assertions-in-tests) | not applicable | `personal/no-absence-assertions-in-tests` |
+| [No sleep in tests](#no-sleep-in-tests) | not applicable | `personal/no-sleep-in-tests` |
 | [No hand-rolled interaction](#no-hand-rolled-interaction-scss) | not applicable | stylelint `personal/no-hand-rolled-interaction` |
 | [No hand-rolled text wrapping](#no-hand-rolled-text-wrapping-scss) | not applicable | stylelint `personal/no-hand-rolled-text-wrapping` |
 | [No raw design values](#no-raw-design-values-scss) | not applicable | stylelint `personal/no-raw-design-values` |
@@ -102,6 +103,14 @@ To forbid another kind of assertion, add a branch to `CHECKS` in `dispatch/rules
 A Dispatch test must not exist only to prove something is absent. It passes whether the absence is correct or the selector is wrong or the render broke, and it says what the code no longer does, not what it should do. Agents write these when told to refactor or to stop using something ("don't use the old component"). Nobody would write that test first, and it states no requirement.
 
 Flagged: `.not.toBeInTheDocument()` inside a test that has no change step. Not flagged: an absence check that is one step of a change, where the same test also uses `user`/`userEvent`/`fireEvent`, `rerender`, `unmount`, `act`, `waitFor*` or `findBy*` (for example, list starts empty, add an item, list has one). `toBeNull()` and `toHaveLength(0)` are not flagged, since an empty starting state is a legitimate check. Test files only.
+
+## No sleep in tests
+
+A Dispatch test must not wait a fixed amount of real time. It is slow when the guess is long and flaky when it is short, and when the sleep is followed by an absence assertion it cannot tell a correct absence from a bug.
+
+Flagged in `*.test.*` / `*.spec.*`: `new Promise((r) => setTimeout(r, n))`, and `sleep(n)`, `delay(n)`, `wait(n)`, `pause(n)`, `waitForTimeout(n)` with a numeric literal. Not flagged: `setTimeout` outside a Promise executor, `vi.advanceTimersByTime`.
+
+Instead: wait on a condition (`findBy*`, `waitFor`), or when the delay is the behavior (such as a tooltip's `delayDuration`), use `vi.useFakeTimers({ shouldAdvanceTime: true })`, `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` and `act(() => vi.advanceTimersByTime(ms))`. Existing code has about 156 sleeps in 99 files; the hooks only report changed lines, so run the rule by hand to audit the rest.
 
 # SCSS
 

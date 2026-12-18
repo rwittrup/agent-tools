@@ -21,6 +21,7 @@ export default [
       "personal/no-inline-style": "error",
       "personal/no-jira-key-in-comment": "error",
       "personal/no-pill-for-static-status": "error",
+      "personal/no-sleep-in-tests": "error",
       "personal/no-todo-comment": "error",
       "personal/prefer-ui-core-elements": "error",
     },
