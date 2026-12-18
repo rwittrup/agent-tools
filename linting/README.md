@@ -14,16 +14,20 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [No Pill for static status](#no-pill-for-static-status) | not applicable | `personal/no-pill-for-static-status` |
 | [Prefer ui-core elements](#prefer-ui-core-elements) | not applicable | `personal/prefer-ui-core-elements` |
 | [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
+| [No hand-rolled interaction](#no-hand-rolled-interaction-scss) | not applicable | stylelint `personal/no-hand-rolled-interaction` |
+| [No hand-rolled text wrapping](#no-hand-rolled-text-wrapping-scss) | not applicable | stylelint `personal/no-hand-rolled-text-wrapping` |
+| [No raw design values](#no-raw-design-values-scss) | not applicable | stylelint `personal/no-raw-design-values` |
 | [Comments describe why, not what](#comments-describe-why-not-what-guidance-only) | guidance only | guidance only |
 
 # How the hooks work
 
-Two `PostToolUse` hooks on `Edit|Write` are registered in `settings.local.json`:
+Three `PostToolUse` hooks on `Edit|Write` are registered in `settings.local.json`:
 
 | Hook | Runs on | Linter |
 |---|---|---|
 | `hooks/ruby-comments.sh` | `.rb` under `apps/ruby/api/` | RuboCop with `ruby/rubocop.personal.yml` |
 | `hooks/dispatch-comments.sh` | `.ts` / `.tsx` under `turbo/apps/dispatch/src/` | ESLint with `dispatch/eslint.personal.config.mjs` |
+| `hooks/dispatch-scss.sh` | `.scss` under `turbo/apps/dispatch/src/` | stylelint with `stylelint/stylelint.personal.config.mjs` |
 
 Each hook lints the edited file, then pipes the JSON result through `hooks/lib/changed_lines.py`, which keeps only:
 
@@ -91,6 +95,39 @@ Flagged today, each with its own message explaining why:
 Reading a fixture by a path that does not start from the test's own directory is not flagged.
 
 To forbid another kind of assertion, add a branch to `CHECKS` in `dispatch/rules/no-implementation-assertions-in-tests.mjs` with a message that says why it fails (behavior over style), so the agent learns the intent, not only the ban.
+
+# SCSS
+
+SCSS rules run through stylelint (with `postcss-scss`), which prepared911 does not have, so it is installed here. Run `npm install` once in `linting/stylelint/`. Until then `hooks/dispatch-scss.sh` skips quietly. The config has only the personal rules. `no-raw-design-values` skips files under a `theme/` directory, where token values are defined.
+
+Run by hand, from `turbo/apps/dispatch`:
+
+```shell
+~/workspace/agent-tools/linting/stylelint/node_modules/.bin/stylelint \
+  --config ~/workspace/agent-tools/linting/stylelint/stylelint.personal.config.mjs 'src/**/*.scss'
+```
+
+Each rule's message says why, so the agent learns the intent. Add a rule under `stylelint/rules/` with `personalRule(name, visit)` and register it in `stylelint/plugin.mjs` and the config.
+
+## No hand-rolled interaction (SCSS)
+
+`personal/no-hand-rolled-interaction` flags `all: unset`, and a `:focus-visible` rule that sets `outline*` or `box-shadow`. Both rebuild button behavior by hand and drift from the rest of the app. Use `Interactable` or `Button`, which bring the reset, focus ring, hover and keyboard handling.
+
+## No hand-rolled text wrapping (SCSS)
+
+`personal/no-hand-rolled-text-wrapping` flags `white-space: pre-wrap`, `overflow-wrap`, `word-break` and `word-wrap`. The same wrapping rule gets copied from view to view. Use the ui-core `WhiteSpace` prop (`WhiteSpace.PreWrap`) on `Box` or `FlexBox`, or share one component. `text-overflow: ellipsis` is not flagged yet.
+
+## No raw design values (SCSS)
+
+`personal/no-raw-design-values` flags, in declarations:
+
+| Flagged | Why |
+|---|---|
+| `var(--slate-a2)` and other raw palette steps (`--gray-N`, `--red-N`, and the other Radix scales) | A raw step is not a semantic token, so theme changes miss it |
+| `var(--token, #hex)` or an `rgb()` fallback | The literal hides a token that may not exist, so it always applies |
+| `#hex`, `rgb()`, `rgba()`, `hsl()`, `hsla()` literals | Bypass ui-core theming |
+
+Use a semantic token (`var(--color-text-*)`, `var(--color-background-*)`, `var(--color-border-*)`) or the ui-core prop (`TextColor`, `Background`, `Border`). Quoted strings and `url()` are ignored, and `rgba(var(--x), 0.5)` is not flagged.
 
 # Comments
 

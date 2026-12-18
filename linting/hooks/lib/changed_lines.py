@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Filter linter JSON on stdin down to offenses on lines changed vs HEAD.
 
-usage: changed_lines.py --format rubocop|eslint --file <path>
+usage: changed_lines.py --format rubocop|eslint|stylelint --file <path>
 
 Only personal rules are kept (cop names starting "Personal/", rule ids starting "personal/").
 A file git does not track yet counts as entirely changed. An offense is kept when its
@@ -39,6 +39,11 @@ def offenses(fmt, data):
                 if o["cop_name"].startswith("Personal/"):
                     loc = o["location"]
                     yield loc["start_line"], loc["last_line"], loc["start_column"], o["cop_name"], o["message"]
+    elif fmt == "stylelint":
+        for f in data:
+            for w in f.get("warnings", []):
+                if w.get("rule", "").startswith("personal/"):
+                    yield w["line"], w.get("endLine", w["line"]), w.get("column", 1), w["rule"], w["text"].removesuffix(f" ({w['rule']})")
     else:
         for f in data:
             for m in f.get("messages", []):
@@ -48,7 +53,7 @@ def offenses(fmt, data):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--format", required=True, choices=["rubocop", "eslint"])
+    ap.add_argument("--format", required=True, choices=["rubocop", "eslint", "stylelint"])
     ap.add_argument("--file", required=True)
     a = ap.parse_args()
     try:

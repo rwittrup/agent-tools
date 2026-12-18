@@ -5,7 +5,8 @@
         "matcher": "Edit|Write",
         "hooks": [
           { "type": "command", "command": "/Users/rwittrup/workspace/agent-tools/linting/hooks/ruby-comments.sh", "timeout": 60 },
-          { "type": "command", "command": "/Users/rwittrup/workspace/agent-tools/linting/hooks/dispatch-comments.sh", "timeout": 60 }
+          { "type": "command", "command": "/Users/rwittrup/workspace/agent-tools/linting/hooks/dispatch-comments.sh", "timeout": 60 },
+          { "type": "command", "command": "/Users/rwittrup/workspace/agent-tools/linting/hooks/dispatch-scss.sh", "timeout": 60 }
         ]
       }
     ]

@@ -1,0 +1,10 @@
+{
+  "name": "personal-stylelint",
+  "private": true,
+  "type": "module",
+  "description": "Personal stylelint rules for prepared911 Dispatch SCSS. Run `npm install` here once.",
+  "dependencies": {
+    "postcss-scss": "^4.0.9",
+    "stylelint": "^18.2.0"
+  }
+}
