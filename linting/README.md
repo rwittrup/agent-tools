@@ -88,7 +88,7 @@ Flagged today, each with its own message explaining why:
 
 | Flagged | Instead |
 |---|---|
-| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style")` | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
+| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style" / "width" / "height")` | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
 | `.classList`, `.className` | Same. |
 | `querySelector`, `querySelectorAll`, `closest`, `matches` with a class selector (`".pr-card"`, `"div.x"`) | `getByRole`, `getByLabelText`, `getByText`. Attribute selectors such as `a[href$='.pdf']` are not flagged. |
 | `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) to stop an API creeping back. |

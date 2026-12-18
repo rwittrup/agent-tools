@@ -5,6 +5,8 @@ const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const WHY_STYLE =
   "Tests assert behavior, not styling. A class or style value says how it is written, so it breaks on a harmless restyle and proves nothing a user sees.";
 
+const STYLING_ATTRIBUTES = new Set(["class", "style", "width", "height"]);
+
 const MATCHER_MESSAGES = {
   toHaveClass: `toHaveClass asserts a CSS class. ${WHY_STYLE} Assert what the user perceives: role, accessible name, text, or state (disabled, expanded, checked). If the class is the requirement, cover it in visual review, not a unit test.`,
   toHaveStyle: `toHaveStyle asserts a style value. ${WHY_STYLE} Assert role, name, text, or state instead.`,
@@ -41,7 +43,7 @@ const CHECKS = {
 
     if (name === "toHaveAttribute") {
       const [attribute] = node.arguments;
-      if (attribute?.type === "Literal" && (attribute.value === "class" || attribute.value === "style")) {
+      if (attribute?.type === "Literal" && STYLING_ATTRIBUTES.has(attribute.value)) {
         context.report({
           node: node.callee.property,
           message: `toHaveAttribute("${attribute.value}") asserts styling. ${WHY_STYLE} Assert role, name, text, or state instead.`,
