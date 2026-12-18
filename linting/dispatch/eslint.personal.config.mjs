@@ -15,6 +15,8 @@ export default [
     plugins: { personal },
     rules: {
       "personal/comment-word-limit": ["error", { max: 20 }],
+      "personal/no-deprecated-text-type": "error",
+      "personal/no-implementation-assertions-in-tests": "error",
       "personal/no-jira-key-in-comment": "error",
       "personal/no-todo-comment": "error",
     },

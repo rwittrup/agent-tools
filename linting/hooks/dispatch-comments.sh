@@ -1,6 +1,6 @@
 #!/bin/bash
-# Personal PostToolUse hook (Edit|Write): lint edited Dispatch TS/TSX files for comment rules
-# (word limit, no Jira keys, no TODOs), reporting only lines changed vs HEAD.
+# Personal PostToolUse hook (Edit|Write): lint edited Dispatch TS/TSX files for personal rules
+# (comment word limit, no Jira keys, no TODOs, no deprecated TextType), reporting only lines changed vs HEAD.
 # Exit 2 + stderr => feedback goes back to the agent. Disable with PERSONAL_LINT=0.
 [ "${PERSONAL_LINT:-1}" = "0" ] && exit 0
 
@@ -22,7 +22,7 @@ out=$(node_modules/.bin/eslint -c "$here/../dispatch/eslint.personal.config.mjs"
 
 if [ -n "$out" ]; then
   {
-    echo "Personal comment rules (changed lines only). Fix these:"
+    echo "Personal lint rules (changed lines only). Fix these:"
     echo "$out" | sed 's/^/  /'
   } >&2
   exit 2

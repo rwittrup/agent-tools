@@ -9,6 +9,8 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [Comment word limit](#comment-word-limit) | `Personal/CommentWordLimit` | `personal/comment-word-limit` |
 | [No Jira keys in comments](#no-jira-keys-in-comments) | `Personal/NoJiraKeyInComment` | `personal/no-jira-key-in-comment` |
 | [No TODO comments](#no-todo-comments) | `Personal/NoTodoComment` | `personal/no-todo-comment` |
+| [No deprecated `TextType`](#no-deprecated-texttype) | not applicable | `personal/no-deprecated-text-type` |
+| [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
 | [Comments describe why, not what](#comments-describe-why-not-what-guidance-only) | guidance only | guidance only |
 
 # How the hooks work
@@ -43,6 +45,33 @@ Notes:
   # Dispatch, from turbo/apps/dispatch
   node_modules/.bin/eslint -c ~/workspace/agent-tools/linting/dispatch/eslint.personal.config.mjs <files>
   ```
+
+# Code
+
+## No deprecated TextType
+
+Dispatch code must not use the deprecated `TextType` members (`H1`–`H4`, `Large`, `Regular`, `Small`, `Tagline`, `Mono`). Use the replacement named in the message. This is the lint rule to use instead of a unit test that greps source files for deprecated names.
+
+Message: `TextType.H1 is deprecated. Use TextType.Display.`
+
+The member list and replacements are in `dispatch/rules/no-deprecated-text-type.mjs`, copied from the `@deprecated` tags in `packages/ui-core/src/components/text/models.ts`. Add to it when `TextType` deprecates another member. Only `TextType.X` and `TextType["X"]` are caught, not destructured or aliased uses.
+
+## No implementation assertions in tests
+
+Dispatch tests (`*.test.*`, `*.spec.*`) must assert how the UI behaves, not how it is written or styled. Find elements and assert state the way a user perceives them: role, accessible name, text, disabled/expanded/checked.
+
+Flagged today, each with its own message explaining why:
+
+| Flagged | Instead |
+|---|---|
+| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style")` | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
+| `.classList`, `.className` | Same. |
+| `querySelector`, `querySelectorAll`, `closest`, `matches` with a class selector (`".pr-card"`, `"div.x"`) | `getByRole`, `getByLabelText`, `getByText`. Attribute selectors such as `a[href$='.pdf']` are not flagged. |
+| `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated TextType](#no-deprecated-texttype) to stop an API creeping back. |
+
+Reading a fixture by a path that does not start from the test's own directory is not flagged.
+
+To forbid another kind of assertion, add a branch to `CHECKS` in `dispatch/rules/no-implementation-assertions-in-tests.mjs` with a message that says why it fails (behavior over style), so the agent learns the intent, not only the ban.
 
 # Comments
 
