@@ -19,10 +19,10 @@ Remove or fix a comment that:
 1. Collect candidates (deterministic; run from the target repo):
 
    ```bash
-   python3 -I <skill-dir>/scripts/collect.py [--since "2 weeks ago"] [--author <name>] [--ref HEAD] [paths...]
+   python3 -I <skill-dir>/scripts/collect.py --flagged-only --compact [--since "2 weeks ago"] [--author <name>] [--ref HEAD] [paths...]
    ```
 
-   Prints JSON: each candidate comment block, its next code line, and `signals` (`ticket_ref`, `todo`, `stale_words`, `keep_in_sync`, `restates_code`, `duplicate`, `dangling_ref`, `doc_tag_only`). Signals are hints; you decide.
+   Prints one line per flagged comment block: `file:line [signals] dup:<other sites> text || next code line`. Drop `--compact` for full JSON. Signals: `ticket_ref`, `todo`, `stale_words`, `rollout_state`, `env_claim`, `caller_list`, `keep_in_sync`, `restates_code`, `duplicate`, `dangling_ref`, `doc_tag_only`. Signals are hints; you decide.
 
 2. Read each flagged candidate in its file. Skip unflagged ones unless obviously redundant. Drop any block that explains concurrency, platform quirks, or non-obvious intent.
 
