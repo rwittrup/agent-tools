@@ -17,14 +17,11 @@ const DOM_MEMBER_MESSAGES = {
   className: `className reads CSS classes. ${WHY_STYLE} Assert role, name, text, or state instead.`,
 };
 
-const SELECTOR_METHODS = new Set(["querySelector", "querySelectorAll", "closest", "matches"]);
 const FS_READERS = new Set(["readFileSync", "readFile", "readdirSync", "readdir"]);
 const OWN_DIRECTORY = /\b(import\.meta\.dirname|import\.meta\.url|__dirname)\b/;
 
 const WHY_SOURCE =
   "Tests assert behavior, not file contents. Reading source text checks what is written, so it passes for code that is broken and fails for code that is fine.";
-
-const classSelector = (selector) => /\.-?[_a-zA-Z]/.test(selector.replace(/\[[^\]]*\]/g, ""));
 
 const matcherName = (callee) => {
   if (callee.type !== "MemberExpression" || callee.computed) return null;
@@ -50,16 +47,6 @@ const CHECKS = {
         });
       }
       return;
-    }
-
-    if (SELECTOR_METHODS.has(name)) {
-      const [selector] = node.arguments;
-      if (selector?.type === "Literal" && typeof selector.value === "string" && classSelector(selector.value)) {
-        context.report({
-          node: selector,
-          message: `${name}("${selector.value}") finds an element by CSS class. ${WHY_STYLE} Find elements the way a user does: getByRole, getByLabelText, getByText.`,
-        });
-      }
     }
   },
 
