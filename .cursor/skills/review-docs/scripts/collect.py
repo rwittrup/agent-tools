@@ -45,8 +45,14 @@ def main():
     idents = {f: sorted(t for t in toks if re.fullmatch(r"[A-Z]\w*(::[A-Z]\w+)+|[a-z]+[A-Z]\w+|[a-z]+(-[a-z]+){2,}", t))[:60]
               for f, toks in tokens.items()}
     tmp = os.path.join(os.environ.get("TMPDIR", "/tmp"), "review-docs-needles.txt")
-    inbound = grep_found(sorted({os.path.basename(f) for f in files}), ["."], tmp)
-    known = grep_found(sorted({i for v in idents.values() for i in v}), CODE_DIRS, tmp)
+    all_names = [os.path.basename(p) for p in git("ls-files").splitlines()]
+    def needle(f):
+        base = os.path.basename(f)
+        return base if all_names.count(base) == 1 else "/".join(f.split("/")[-2:])
+    inbound = grep_found(sorted({needle(f) for f in files}), ["."], tmp)
+    merged_prs = set(re.findall(r"\(#(\d+)\)", git("log", "--format=%s")))
+    last = lambda i: i.split("::")[-1]
+    known = grep_found(sorted({last(i) for v in idents.values() for i in v}), CODE_DIRS, tmp)
     out = []
     for f in files:
         text = texts[f]
@@ -61,16 +67,18 @@ def main():
             "created_by": author,
             "created": created,
             "last_modified": log[0].split("|")[1] if log else "",
-            "inbound_refs": sorted(inbound.get(os.path.basename(f), set()) - {f}),
+            "inbound_internal": sorted(p for p in inbound.get(needle(f), set()) - {f} if p.startswith(a.docs_dir.rstrip("/") + "/")),
+            "inbound_external": sorted(p for p in inbound.get(needle(f), set()) - {f} if not p.startswith(a.docs_dir.rstrip("/") + "/")),
+            "authored_by_priority_author": bool(a.author) and a.author.lower() in author.lower(),
             "broken_links": broken,
             "missing_paths": [p for p in paths if not os.path.exists(p) and not any(os.path.exists(os.path.join(d, p)) for d in CODE_DIRS)],
-            "missing_identifiers": [i for i in idents[f] if i not in known],
-            "pr_number_refs": len(re.findall(r"#\d{4,6}\b", text)),
+            "missing_identifiers": [i for i in idents[f] if last(i) not in known],
+            "pr_refs_not_on_trunk": sorted({n for n in re.findall(r"#(\d{4,6})\b", text) if n not in merged_prs}),
+            "pr_refs_total": len(re.findall(r"#\d{4,6}\b", text)),
             "snapshot_markers": re.findall(r"(?i)snapshot (?:taken|as of)[^\n]{0,30}|as of \d{4}-\d\d-\d\d|taken \d{4}-\d\d-\d\d", text)[:3],
             "stale_headings": STALE_HEADING.findall(text) and [m.group(0) for m in STALE_HEADING.finditer(text)],
         })
-    key = (a.author or "").lower()
-    out.sort(key=lambda r: (key not in r["created_by"].lower(), -r["lines"]))
+    out.sort(key=lambda r: (not r["authored_by_priority_author"], -r["lines"]))
     json.dump(out, sys.stdout, indent=2)
     print()
 
