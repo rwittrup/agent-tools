@@ -16,9 +16,12 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
 | [No absence assertions in tests](#no-absence-assertions-in-tests) | not applicable | `personal/no-absence-assertions-in-tests` |
 | [No sleep in tests](#no-sleep-in-tests) | not applicable | `personal/no-sleep-in-tests` |
+| [No hand-rolled card](#no-hand-rolled-card-scss) | not applicable | stylelint `personal/no-hand-rolled-card` |
 | [No hand-rolled interaction](#no-hand-rolled-interaction-scss) | not applicable | stylelint `personal/no-hand-rolled-interaction` |
 | [No hand-rolled text wrapping](#no-hand-rolled-text-wrapping-scss) | not applicable | stylelint `personal/no-hand-rolled-text-wrapping` |
 | [No raw design values](#no-raw-design-values-scss) | not applicable | stylelint `personal/no-raw-design-values` |
+| [No raw type and spacing](#no-raw-type-and-spacing-scss) | not applicable | stylelint `personal/no-raw-type-and-spacing` |
+| [No ui-core overrides](#no-ui-core-overrides-scss) | not applicable | stylelint `personal/no-ui-core-overrides` |
 | [Comments describe why, not what](#comments-describe-why-not-what-guidance-only) | guidance only | guidance only |
 
 # How the hooks work
@@ -89,7 +92,7 @@ Flagged today, each with its own message explaining why:
 
 | Flagged | Instead |
 |---|---|
-| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style" / "width" / "height")` | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
+| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style" / "width" / "height")`, and `toHaveAttribute` on a Radix presentation attribute (`data-accent-color`, `data-gray-color`, `data-scaling`, `data-panel-background`, `data-has-background`, `data-is-root-theme`) | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
 | `.classList`, `.className` | Same. |
 | `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) to stop an API creeping back. |
 
@@ -143,6 +146,20 @@ Each rule's message says why, so the agent learns the intent. Add a rule under `
 | `#hex`, `rgb()`, `rgba()`, `hsl()`, `hsla()` literals | Bypass ui-core theming |
 
 Use a semantic token (`var(--color-text-*)`, `var(--color-background-*)`, `var(--color-border-*)`) or the ui-core prop (`TextColor`, `Background`, `Border`). Quoted strings and `url()` are ignored, and `rgba(var(--x), 0.5)` is not flagged.
+
+## No hand-rolled card (SCSS)
+
+`personal/no-hand-rolled-card` flags a rule that sets a border, `border-radius`, a background and padding together. Each copy of a hand-built card drifts in padding, radius and theme colors. Use `FlexBox` or `Box` with the `border`, `borderRadius` and `background` props, or share one card component. Padding is required so a dot, divider or pill with a border, radius and fill is not flagged. Files under `theme/` are skipped.
+
+## No raw type and spacing (SCSS)
+
+`personal/no-raw-type-and-spacing` flags a literal `px`, `rem` or `em` length in `font-size`, `gap`, `margin*` and `padding*`. Use `CoreText` with a type, or `var(--font-size-*)` and `var(--text-*)`, for type, and `var(--spacing-*)` or the `FlexBox` and `Box` gap, padding and margin props for spacing. A lone `1px`, `0`, `var(--token)` and unitless multipliers (`calc(var(--font-size-2) * 1.5)`) are not flagged. A `var()` fallback that holds a literal is. Files under `theme/` are skipped. `width`, `height` and `line-height` are not covered yet.
+
+## No ui-core overrides (SCSS)
+
+`personal/no-ui-core-overrides` flags a rule whose selector, or a parent selector, targets a ui-core or Radix class: `.text`, `.text--*`, `.rt-*`, `.radix-themes`, or a ui-core component block such as `.pr-tabs` or `.pr-tooltip-trigger`. An override couples the stylesheet to markup it does not own, and an `!important` fights ui-core's own `!important` styles. The report lands on the `!important` declaration when there is one, otherwise on the first declaration. Use the component's props, re-point a token on a wrapper (`--text-body-base`, `--font-size-*`), or ask ui-core for the variant.
+
+The ui-core component names are a list in `stylelint/rules/no-ui-core-overrides.mjs`, because apps also use a `pr-` prefix (`pr-responder-call-overview` is not ui-core). Add a name when ui-core adds a component.
 
 # Comments
 

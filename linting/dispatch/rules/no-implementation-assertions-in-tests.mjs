@@ -6,6 +6,9 @@ const WHY_STYLE =
   "Tests assert behavior, not styling. A class or style value says how it is written, so it breaks on a harmless restyle and proves nothing a user sees.";
 
 const STYLING_ATTRIBUTES = new Set(["class", "style", "width", "height"]);
+// Radix Themes renders its presentation props (color, scale) as data attributes. data-radius is left out: apps use it for their own values.
+const RADIX_PRESENTATION_ATTRIBUTE = /^data-(accent-color|gray-color|scaling|panel-background|has-background|is-root-theme)$/;
+const isStylingAttribute = (name) => STYLING_ATTRIBUTES.has(name) || RADIX_PRESENTATION_ATTRIBUTE.test(name);
 
 const MATCHER_MESSAGES = {
   toHaveClass: `toHaveClass asserts a CSS class. ${WHY_STYLE} Assert what the user perceives: role, accessible name, text, or state (disabled, expanded, checked). If the class is the requirement, cover it in visual review, not a unit test.`,
@@ -40,7 +43,7 @@ const CHECKS = {
 
     if (name === "toHaveAttribute") {
       const [attribute] = node.arguments;
-      if (attribute?.type === "Literal" && STYLING_ATTRIBUTES.has(attribute.value)) {
+      if (attribute?.type === "Literal" && isStylingAttribute(attribute.value)) {
         context.report({
           node: node.callee.property,
           message: `toHaveAttribute("${attribute.value}") asserts styling. ${WHY_STYLE} Assert role, name, text, or state instead.`,
