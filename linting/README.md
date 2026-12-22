@@ -13,7 +13,8 @@ See the [top-level README](../README.md#linting) for how `settings.local.json` i
 | [No inline style](#no-inline-style) | not applicable | `personal/no-inline-style` |
 | [No Pill for static status](#no-pill-for-static-status) | not applicable | `personal/no-pill-for-static-status` |
 | [Prefer ui-core elements](#prefer-ui-core-elements) | not applicable | `personal/prefer-ui-core-elements` |
-| [No implementation assertions in tests](#no-implementation-assertions-in-tests) | not applicable | `personal/no-implementation-assertions-in-tests` |
+| [No styling assertions in tests](#no-styling-assertions-in-tests) | not applicable | `personal/no-styling-assertions-in-tests` |
+| [No source reading in tests](#no-source-reading-in-tests) | not applicable | `personal/no-source-reading-in-tests` |
 | [No absence assertions in tests](#no-absence-assertions-in-tests) | not applicable | `personal/no-absence-assertions-in-tests` |
 | [No sleep in tests](#no-sleep-in-tests) | not applicable | `personal/no-sleep-in-tests` |
 | [No hand-rolled card](#no-hand-rolled-card-scss) | not applicable | stylelint `personal/no-hand-rolled-card` |
@@ -84,21 +85,28 @@ A ui-core `Pill` with no `onClick`, `href`, `dismissible` or `onDismiss` (and no
 
 A raw `<button>` or `<h1>`–`<h6>` in JSX is flagged. Use `Button` or `Interactable` for clickable things, and `CoreText` with `headingLevel` for headings, so focus, hover and typography come from ui-core. Test files are skipped.
 
-## No implementation assertions in tests
+## No styling assertions in tests
 
-Dispatch tests (`*.test.*`, `*.spec.*`) must assert how the UI behaves, not how it is written or styled. Find elements and assert state the way a user perceives them: role, accessible name, text, disabled/expanded/checked.
+Dispatch tests (`*.test.*`, `*.spec.*`) must assert how the UI behaves, not how it is styled. Class names couple a test to the styling implementation, so a refactor such as a CSS Modules or Tailwind migration breaks tests while the app still works. They also give false confidence: `toHaveClass("btn-disabled")` passes when the `disabled` attribute is missing and the button is still clickable.
 
-Flagged today, each with its own message explaining why:
+Flagged: `toHaveClass`, `toHaveStyle`, `.classList`, `.className`, and `toHaveAttribute` on `class`, `style`, `width`, `height` or a Radix presentation attribute (`data-accent-color`, `data-gray-color`, `data-scaling`, `data-panel-background`, `data-has-background`, `data-is-root-theme`). If styling is the requirement, cover it in visual review.
 
-| Flagged | Instead |
+When the class argument names a state, the message gives the matching assertion:
+
+| Fragile | Resilient |
 |---|---|
-| `toHaveClass`, `toHaveStyle`, `toHaveAttribute("class" / "style" / "width" / "height")`, and `toHaveAttribute` on a Radix presentation attribute (`data-accent-color`, `data-gray-color`, `data-scaling`, `data-panel-background`, `data-has-background`, `data-is-root-theme`) | Assert role, name, text or state. If styling is the requirement, cover it in visual review. |
-| `.classList`, `.className` | Same. |
-| `readFileSync` / `readFile` / `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` (reading source next to the test) | Render the component and assert what it does. Use a lint rule such as [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) to stop an API creeping back. |
+| `toHaveClass("is-disabled")` | `toBeDisabled()` |
+| `not.toHaveClass("hidden")` | `toBeVisible()` |
+| `toHaveClass("active")` | `toHaveAttribute("aria-selected", "true")` |
+| `toHaveClass("input-error")` | `toBeInvalid()` |
 
-Reading a fixture by a path that does not start from the test's own directory is not flagged.
+Any other class gets the general message: assert role, accessible name, text or state. Add a state to `CLASS_STATE_HINTS` in `dispatch/rules/no-styling-assertions-in-tests.mjs`, or a matcher to `MATCHER_MESSAGES`.
 
-To forbid another kind of assertion, add a branch to `CHECKS` in `dispatch/rules/no-implementation-assertions-in-tests.mjs` with a message that says why it fails (behavior over style), so the agent learns the intent, not only the ban.
+Finding an element by class selector (`querySelector(".submit-btn")`) is not flagged, because it is sometimes the only practical way to reach one. Prefer `getByRole` where it works.
+
+## No source reading in tests
+
+A test must not read the source text of the code it covers. `readFileSync`, `readFile` and `readdir*` pointed at `import.meta.dirname`, `import.meta.url` or `__dirname` are flagged, because reading source checks what is written, so it passes for broken code and fails for fine code. Render the component and assert what it does. Use a lint rule such as [No deprecated ui-core APIs](#no-deprecated-ui-core-apis) to stop an API creeping back. Reading a fixture by a path that does not start from the test's own directory is not flagged.
 
 ## No absence assertions in tests
 
