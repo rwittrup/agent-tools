@@ -6,7 +6,7 @@ description: >
   work, when entering a TDD loop that needs `just api rspec`, or whenever an
   agent would otherwise skip specs because Compose is down. Prefer this over
   inventing docker/rspec commands. Do not use for GraphQL/OAuth e2e checks
-  (ruby-api-tester) or migrations/rails runner (ryans-rails).
+  (ruby-api-tester).
 ---
 
 # Ruby API TDD environment
@@ -90,7 +90,8 @@ Compose is ready; run via: just api rspec <paths-under-apps/ruby/api>
 
 | Need | Skill |
 |------|--------|
-| Migrations, `migrate-spec-db`, `rails runner` via `tmp/` | **ryans-rails** |
+| Migrations, `migrate-spec-db` | the product repo's `apps/ruby/AGENTS.md` |
+| `rails runner` via `tmp/` | **ruby-api-tester** |
 | Authenticated GraphQL / HTTP against a running API | **ruby-api-tester** |
 | How to write the tests themselves | **testing-philosophy** |
 

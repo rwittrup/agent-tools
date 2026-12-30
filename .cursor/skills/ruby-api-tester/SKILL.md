@@ -147,10 +147,11 @@ curl -sS -X POST "$GRAPHQL_URL" \
 
 ## Rails runner discipline
 
-Do **not** pass long Ruby strings to `just api rails runner "…"` from the shell (quoting breaks). Use the **ryans-rails** skill:
+Do **not** pass long Ruby strings to `just api rails runner "…"` from the shell: the `rails` recipe passes its arguments through unquoted, so Ruby containing spaces or quotes is split apart. Use a script file instead, including for ad-hoc database inspection:
 
-- Put ad-hoc code in `apps/ruby/api/tmp/*.rb`
-- Run: `just api rails runner tmp/your-script.rb`
+- Put the code in `apps/ruby/api/tmp/<name>.rb` (gitignored; keep it read-only unless the task needs writes)
+- Run from the repo root: `just api rails runner tmp/<name>.rb`
+- `just api rails c` is interactive, so agents should not use it
 
 ---
 
